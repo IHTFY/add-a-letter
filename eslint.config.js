@@ -21,7 +21,8 @@ export default defineConfig(
 		languageOptions: {
 			parserOptions: {
 				projectService: true,
-				tsconfigRootDir: import.meta.dirname
+				tsconfigRootDir: import.meta.dirname,
+				extraFileExtensions: ['.svelte']
 			}
 		},
 		rules: {
@@ -79,17 +80,16 @@ export default defineConfig(
 		}
 	},
 	{
-		// svelte-eslint-parser only builds typed virtual scripts for <script lang="ts">.
-		// JS Svelte components lose type-aware rules here (no-floating-promises,
-		// no-misused-promises, switch-exhaustiveness-check, the no-unsafe-* family,
-		// restrict-template-expressions, no-confusing-void-expression, and similar)
-		// and rely on svelte-check for type checking instead.
+		// svelte-eslint-parser runs type-aware rules on JS <script> blocks via ts.parser + projectService.
+		// ban-ts-comment only inspects comments before the first program node,
+		// so it misses @ts-nocheck inside Svelte <script> blocks.
 		files: ['**/*.svelte'],
-		...ts.configs.disableTypeChecked,
+		languageOptions: {
+			parserOptions: {
+				parser: ts.parser
+			}
+		},
 		rules: {
-			...ts.configs.disableTypeChecked.rules,
-			// ban-ts-comment only inspects comments before the first program node,
-			// so it misses @ts-nocheck inside Svelte <script> blocks.
 			'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'anywhere' }]
 		}
 	},
@@ -97,11 +97,9 @@ export default defineConfig(
 	{
 		files: [
 			'scripts/generate-icons.mjs',
-			'src/lib/ads.js',
 			'src/lib/components/AlphabetBoard.svelte',
 			'src/lib/components/WordEntry.svelte',
 			'src/lib/generator.js',
-			'src/lib/stores/gameStore.js',
 			'test/storageGuard.test.js',
 			'vite.config.js'
 		],
@@ -139,8 +137,49 @@ export default defineConfig(
 	{
 		files: ['src/lib/components/AlphabetBoard.svelte'],
 		rules: {
+			'@typescript-eslint/no-confusing-void-expression': 'off',
+			'@typescript-eslint/no-unnecessary-condition': 'off',
+			'@typescript-eslint/restrict-template-expressions': 'off',
 			'no-nested-ternary': 'off',
 			'sonarjs/no-nested-conditional': 'off'
+		}
+	},
+	{
+		files: ['src/lib/components/AppUpdater.svelte'],
+		rules: {
+			'@typescript-eslint/no-confusing-void-expression': 'off',
+			'@typescript-eslint/use-unknown-in-catch-callback-variable': 'off'
+		}
+	},
+	{
+		files: ['src/lib/components/Game.svelte'],
+		rules: {
+			'@typescript-eslint/no-confusing-void-expression': 'off',
+			'@typescript-eslint/no-floating-promises': 'off',
+			'@typescript-eslint/no-unsafe-argument': 'off',
+			'@typescript-eslint/no-unsafe-assignment': 'off',
+			'@typescript-eslint/no-unsafe-call': 'off',
+			'@typescript-eslint/no-unsafe-member-access': 'off',
+			'@typescript-eslint/no-unsafe-return': 'off'
+		}
+	},
+	{
+		files: ['src/lib/components/WordEntry.svelte'],
+		rules: {
+			'@typescript-eslint/no-floating-promises': 'off',
+			'@typescript-eslint/restrict-template-expressions': 'off'
+		}
+	},
+	{
+		files: ['src/lib/components/ui/button/button.svelte'],
+		rules: {
+			'@typescript-eslint/no-useless-default-assignment': 'off'
+		}
+	},
+	{
+		files: ['src/lib/components/ui/label/label.svelte'],
+		rules: {
+			'@typescript-eslint/no-useless-default-assignment': 'off'
 		}
 	},
 	{

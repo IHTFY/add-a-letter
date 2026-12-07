@@ -1,4 +1,3 @@
-// @ts-nocheck -- existing strict-lint exception, tracked in #ISSUE
 import { generateWords } from '#lib/generator.js';
 import { get, writable } from 'svelte/store';
 
@@ -141,7 +140,7 @@ function isCompletePuzzle(clues, solutions) {
 		clues.length === 26 &&
 		solutions.length === 26 &&
 		clues.every((clue, i) => {
-			const rest = [...solutions[i]];
+			const rest = [.../** @type {string} */ (solutions[i])];
 			for (const letter of clue) {
 				const at = rest.indexOf(letter);
 				if (at === -1) return false;

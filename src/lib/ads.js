@@ -1,4 +1,3 @@
-// @ts-nocheck -- existing strict-lint exception, tracked in #ISSUE
 // The ad on the results screen comes from the shared IHTFY loader, which
 // ihtfy.com serves for all the games (its source is in the IHTFY/com.ihtfy
 // repo). Nothing ad-related loads before the first finished puzzle: the loader
@@ -116,7 +115,7 @@ export function isSolved(words, answers, dictionaryWords) {
 	const extras = new Set();
 	for (let i = 0; i < words.length; i++) {
 		const answer = answers[i] ?? '';
-		const rest = words[i].split('');
+		const rest = /** @type {string} */ (words[i]).split('');
 		const extra = [];
 		for (const char of answer) {
 			const at = rest.indexOf(char);
