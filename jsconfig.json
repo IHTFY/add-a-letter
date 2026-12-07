@@ -9,8 +9,12 @@
 		"skipLibCheck": true,
 		"sourceMap": true,
 		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+		"noFallthroughCasesInSwitch": true,
+		"noImplicitOverride": true,
 		"moduleResolution": "bundler"
 	},
-	"include": ["src", "test", "*"],
+	"include": ["src", "test", "scripts", "*"],
 	"exclude": ["src/service-worker"]
 }
