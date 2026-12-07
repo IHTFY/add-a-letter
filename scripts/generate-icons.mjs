@@ -1,4 +1,4 @@
-// @ts-nocheck -- existing strict-lint exception, tracked in #ISSUE
+// @ts-nocheck -- existing strict-lint exception, tracked in #52
 // Regenerates the app icons in static/icons from one drawing: `node scripts/generate-icons.mjs`
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';

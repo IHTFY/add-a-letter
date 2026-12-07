@@ -93,7 +93,7 @@ export default defineConfig(
 			'no-warning-comments': ['error', { terms: ['@ts-nocheck'], location: 'anywhere' }]
 		}
 	},
-	// Existing checkJs exceptions, tracked in #ISSUE; clear per file.
+	// Existing checkJs exceptions, tracked in #52; clear per file.
 	{
 		files: [
 			'scripts/generate-icons.mjs',
@@ -116,7 +116,7 @@ export default defineConfig(
 			'no-warning-comments': 'off'
 		}
 	},
-	// Existing strict-lint exceptions, tracked in #ISSUE; clear per file.
+	// Existing strict-lint exceptions, tracked in #52; clear per file.
 	{
 		files: ['scripts/generate-icons.mjs'],
 		rules: {

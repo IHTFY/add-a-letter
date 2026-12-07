@@ -1,5 +1,5 @@
 <script>
-	// @ts-nocheck -- existing strict-lint exception, tracked in #ISSUE
+	// @ts-nocheck -- existing strict-lint exception, tracked in #52
 	// how do you set the type of an imported store? probably easier to workaround with typescript
 
 	import { extraLetterCounts } from '#lib/stores/gameStore.js';
