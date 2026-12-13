@@ -23,9 +23,4 @@ const buttonVariants = tv({
 		size: 'default'
 	}
 });
-export {
-	Root,
-	//
-	Root as Button,
-	buttonVariants
-};
+export { Root as Button, buttonVariants };
