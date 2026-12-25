@@ -169,7 +169,8 @@ export function newGame() {
 	// Overwrite existing puzzle with a fresh one
 	generateWords();
 	showAnswers.set(false);
-	answers.set([]);
+	// Keep all 26 answer slots populated in case storage fails and the page does not reload.
+	answers.set(Array.from({ length: 26 }, () => ''));
 	// Reset all letter counts to zero
 	extraLetterCounts.set(
 		Object.fromEntries('abcdefghijklmnopqrstuvwxyz'.split('').map((letter) => [letter, 0]))

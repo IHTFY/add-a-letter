@@ -144,7 +144,7 @@ describe('saved game state', () => {
 		vi.stubGlobal('location', { reload });
 		store.newGame();
 		expect(reload).not.toHaveBeenCalled();
-		expect(get(store.answers)).toEqual([]);
+		expect(get(store.answers)).toEqual(Array(26).fill(''));
 		expect(JSON.stringify(get(store.fourLetterWords))).not.toBe(oldClues);
 		expect(data.get('fourLetterWords')).toBe(oldClues);
 	});
