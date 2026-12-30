@@ -10,4 +10,4 @@ Security stage: public.
 
 ## Overrides
 
-- `minimatch` is forced to 11.0.1 or later in `pnpm-workspace.yaml` to clear GHSA-g3hv-75wg-m249. It is reached only through eslint (build-time). Remove the override once eslint depends on a patched minimatch itself.
+- `minimatch` is forced to 11.0.25 in `pnpm-workspace.yaml` to clear GHSA-g3hv-75wg-m249 and GHSA-p9q2-3w37-w9wr. It is reached only through eslint (build-time). Remove the override once eslint depends on a patched minimatch itself.

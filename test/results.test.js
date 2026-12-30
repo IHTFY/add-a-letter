@@ -123,4 +123,46 @@ describe('results screen', { timeout: 60000 }, () => {
 		expect(puzzle().hidden).toBe(false);
 		expect(puzzle().querySelectorAll('input')).toHaveLength(26);
 	});
+
+	it('starts a new game on screen without crashing when storage cannot be written', async () => {
+		await mountGame();
+		const firstInput = /** @type {HTMLInputElement} */ (puzzle().querySelector('input'));
+		firstInput.value = 'abcde';
+		firstInput.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		const oldClues = [...puzzle().querySelectorAll('label span.font-serif')].map(
+			(el) => el.textContent
+		);
+		const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+			throw new DOMException('Quota', 'QuotaExceededError');
+		});
+		const reload = vi.fn();
+		vi.stubGlobal('location', { reload });
+		const confirmSpy = vi.fn(() => true);
+		vi.stubGlobal('confirm', confirmSpy);
+		/** @type {unknown[]} */
+		const errors = [];
+		const onError = (/** @type {ErrorEvent} */ e) => errors.push(e.error ?? e.message);
+		window.addEventListener('error', onError);
+		try {
+			button('New Game')?.click();
+			flushSync();
+			await Promise.resolve();
+		} finally {
+			window.removeEventListener('error', onError);
+		}
+
+		expect(confirmSpy).toHaveBeenCalled();
+		expect(errors).toEqual([]);
+		expect(setItem).toHaveBeenCalled();
+		expect(reload).not.toHaveBeenCalled();
+		expect(puzzle().hidden).toBe(false);
+		const inputs = [...puzzle().querySelectorAll('input')];
+		expect(inputs).toHaveLength(26);
+		expect(inputs.every((input) => input.value === '')).toBe(true);
+		const newClues = [...puzzle().querySelectorAll('label span.font-serif')].map(
+			(el) => el.textContent
+		);
+		expect(newClues).not.toEqual(oldClues);
+	});
 });
