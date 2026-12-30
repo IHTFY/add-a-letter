@@ -2,7 +2,7 @@ allowBuilds:
   esbuild: true
 overrides:
   cross-spawn: 7.1.2
-  minimatch: 11.0.10
+  minimatch: 11.0.25
   ws: 8.23.1
 auditConfig:
   ignoreGhsas:
