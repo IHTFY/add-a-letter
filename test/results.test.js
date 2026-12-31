@@ -5,9 +5,9 @@ import { RESULTS_DELAY } from '../src/lib/ads.js';
 
 const wordFile = readFileSync('src/lib/wordleall.txt', 'utf8');
 
-/** Script tags the page tried to add, which is how a loader request shows. @type {any[]} */
+/** Script tags the page tried to add, which is how a loader request shows. @type {Node[]} */
 let added;
-/** @type {any} */
+/** @type {Record<string, unknown> | undefined} */
 let component;
 /** @type {typeof import('svelte').unmount} */
 let unmount;
@@ -19,7 +19,7 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	vi.stubGlobal(
 		'fetch',
-		vi.fn(async () => ({ ok: true, text: async () => wordFile }))
+		vi.fn(() => Promise.resolve(new Response(wordFile)))
 	);
 	vi.stubGlobal('scrollTo', vi.fn());
 	vi.spyOn(document.head, 'appendChild').mockImplementation((el) => {
@@ -30,8 +30,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-	if (component) await unmount?.(component);
-	component = null;
+	if (component) await unmount(component);
+	component = undefined;
 	document.body.innerHTML = '';
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
@@ -51,7 +51,7 @@ async function mountGame() {
 
 /** @param {string} text */
 function button(text) {
-	return [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+	return [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === text);
 }
 
 /** The puzzle view (the first `main`), which the results screen hides while it shows. */

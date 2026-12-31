@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/** @type {any[]} */
+/** @type {Node[]} */
 let added;
+
+/** The loader's script tag, the first one added. */
+const loaderTag = () => /** @type {HTMLScriptElement} */ (added[0]);
 
 async function loadAds() {
 	vi.resetModules();
@@ -34,7 +37,7 @@ describe('showAd', () => {
 		showAd(box, 'a');
 		showAd(box, 'b');
 		expect(added).toHaveLength(1);
-		added[0].dispatchEvent(new Event('load'));
+		loaderTag().dispatchEvent(new Event('load'));
 		await new Promise((resolve) => setTimeout(resolve));
 		expect(window.ihtfyAds.show).toHaveBeenCalledWith(box, 'a');
 		box.remove();
@@ -50,7 +53,7 @@ describe('showAd', () => {
 		const box = document.createElement('div');
 		document.body.append(box);
 		showAd(box, 'a');
-		added[0].dispatchEvent(new Event('load'));
+		loaderTag().dispatchEvent(new Event('load'));
 		await new Promise((resolve) => setTimeout(resolve, 10));
 		process.off('unhandledRejection', onRejection);
 		box.remove();
@@ -70,7 +73,7 @@ describe('loadForBuyer', () => {
 		const { loadForBuyer, showAd } = await loadAds();
 		loadForBuyer();
 		expect(added).toHaveLength(1);
-		expect(added[0].src).toBe('https://ihtfy.com/ads/v1.js');
+		expect(loaderTag().src).toBe('https://ihtfy.com/ads/v1.js');
 		showAd(document.createElement('div'), 'a');
 		expect(added).toHaveLength(1);
 	});
@@ -94,7 +97,7 @@ describe('loadForBuyer', () => {
 		});
 		try {
 			const { loadForBuyer } = await loadAds();
-			expect(() => loadForBuyer()).not.toThrow();
+			expect(loadForBuyer).not.toThrow();
 			expect(added).toHaveLength(0);
 		} finally {
 			// @ts-expect-error removes the own property added above

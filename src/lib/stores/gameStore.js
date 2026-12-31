@@ -15,8 +15,9 @@ let reloading = false;
 /**
  * Create a writable store that automatically
  * syncs to localStorage under the given key.
+ * @template T
  * @param {string} key The localStorage key
- * @param {any} initialValue The initial value
+ * @param {T} initialValue The initial value
  * @param {(value: unknown) => boolean} [isValid] Ignores saved data in an unexpected shape
  * @param {boolean} [reloadOnRemoteChange] Reload this tab when another tab saves a different value
  */
@@ -101,11 +102,14 @@ function createPersistedStore(
 const isWordList = (/** @type {number} */ length) => (/** @type {unknown} */ value) =>
 	Array.isArray(value) &&
 	value.every((word) => typeof word === 'string' && new RegExp(`^[a-z]{${length}}$`).test(word));
+/** @type {import('svelte/store').Writable<string[]>} */
 export const fourLetterWords = createPersistedStore('fourLetterWords', [], isWordList(4), true);
+/** @type {import('svelte/store').Writable<string[]>} */
 export const fiveLetterWords = createPersistedStore('fiveLetterWords', [], isWordList(5));
 
 /**
  * What the player has typed for each word, saved so a reload or app update keeps their progress.
+ * @type {import('svelte/store').Writable<string[]>}
  */
 export const answers = createPersistedStore(
 	'answers',
@@ -119,6 +123,7 @@ export const answers = createPersistedStore(
  * Track used letters if you want to mark them off.
  */
 // initial value is an object with all letters set to zero {a:0, b:0, c:0, ...}
+/** @type {import('svelte/store').Writable<Record<string, number>>} */
 export const extraLetterCounts = writable(
 	Object.fromEntries('abcdefghijklmnopqrstuvwxyz'.split('').map((letter) => [letter, 0]))
 );

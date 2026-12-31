@@ -5,7 +5,7 @@
 
 	/** @type {import('svelte/elements').HTMLButtonAttributes & { ref?: HTMLElement | null, variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link', size?: 'default' | 'sm' | 'lg' | 'icon' }} */
 	let {
-		class: className = undefined,
+		class: className,
 		variant = 'default',
 		size = 'default',
 		ref = $bindable(null),

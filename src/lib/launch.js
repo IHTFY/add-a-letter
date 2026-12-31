@@ -24,7 +24,10 @@ export function playLaunchExit() {
 			),
 			icon.animate(
 				{
-					transform: ['none', `translate(${dx}px, ${dy}px) scale(${scale})`],
+					transform: [
+						'none',
+						`translate(${String(dx)}px, ${String(dy)}px) scale(${String(scale)})`
+					],
 					color: ['#fff', getComputedStyle(title).color],
 					opacity: [1, 1, 0],
 					offset: [0, 0.8, 1]

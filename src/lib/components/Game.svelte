@@ -58,7 +58,9 @@
 			scrollTo(0, 0);
 		}, RESULTS_DELAY);
 	}
-	onDestroy(() => clearTimeout(timer));
+	onDestroy(() => {
+		clearTimeout(timer);
+	});
 
 	function reviewWords() {
 		reviewed = adKey;
@@ -67,10 +69,11 @@
 	}
 
 	// On component mount, generate a puzzle unless a whole one is saved in localStorage.
-	onMount(() => {
-		startGame();
-		// Once the first puzzle is on screen, an installed-app launch animates into it.
-		tick().then(playLaunchExit);
+	onMount(startGame);
+	// Once the first puzzle is on screen, an installed-app launch animates into it.
+	onMount(async () => {
+		await tick();
+		playLaunchExit();
 	});
 
 	// One saved answer per puzzle word, including for puzzles saved before answers were.
@@ -163,7 +166,7 @@ board can stick to the top. Sidebar beside the words on wide and sideways screen
 				{word}
 				index={i}
 				bind:value={$answers[i]}
-				answer={$showAnswers ? $fiveLetterWords[i] : ''}
+				answer={$showAnswers ? ($fiveLetterWords[i] ?? '') : ''}
 			/>
 		{/each}
 	</div>

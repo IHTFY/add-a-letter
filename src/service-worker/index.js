@@ -42,9 +42,46 @@ self.addEventListener('activate', (event) => {
 	event.waitUntil(deleteOldCaches());
 });
 
+/** @param {unknown} data */
+const asksToTakeOver = (data) =>
+	typeof data === 'object' && data !== null && 'type' in data && data.type === 'SKIP_WAITING';
+
 self.addEventListener('message', (event) => {
-	if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+	// `skipWaiting` never rejects.
+	if (asksToTakeOver(event.data)) self.skipWaiting().catch(() => {});
 });
+
+/**
+ * This version's own copy of what was asked for, if it is one of the app's files or pages.
+ * @param {Cache} cache
+ * @param {Request} request
+ */
+async function fromAppFiles(cache, request) {
+	// The app's own files always come from this version's cache, never the network.
+	const { pathname } = new URL(request.url);
+	if (PRECACHED.has(pathname)) {
+		const cached = await cache.match(pathname);
+		if (cached) return cached;
+	}
+
+	// Page loads, including the installed app's start URL with a query, get the cached page.
+	return request.mode === 'navigate' ? cache.match(SHELL) : undefined;
+}
+
+/**
+ * Anything else goes to the network, falling back to the cache when offline.
+ * @param {Cache} cache
+ * @param {Request} request
+ */
+async function fromNetwork(cache, request) {
+	try {
+		return await fetch(request);
+	} catch (error) {
+		const cached = await cache.match(request);
+		if (cached) return cached;
+		throw error;
+	}
+}
 
 self.addEventListener('fetch', (event) => {
 	if (event.request.method !== 'GET') return;
@@ -54,29 +91,8 @@ self.addEventListener('fetch', (event) => {
 	if (new URL(event.request.url).origin !== self.location.origin) return;
 
 	async function respond() {
-		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);
-
-		// The app's own files always come from this version's cache, never the network.
-		if (PRECACHED.has(url.pathname)) {
-			const cached = await cache.match(url.pathname);
-			if (cached) return cached;
-		}
-
-		// Page loads, including the installed app's start URL with a query, get the cached page.
-		if (event.request.mode === 'navigate') {
-			const shell = await cache.match(SHELL);
-			if (shell) return shell;
-		}
-
-		// Anything else goes to the network, falling back to the cache when offline.
-		try {
-			return await fetch(event.request);
-		} catch (error) {
-			const cached = await cache.match(event.request);
-			if (cached) return cached;
-			throw error;
-		}
+		return (await fromAppFiles(cache, event.request)) ?? (await fromNetwork(cache, event.request));
 	}
 
 	event.respondWith(respond());
