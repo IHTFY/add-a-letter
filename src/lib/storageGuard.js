@@ -11,10 +11,17 @@ function createMemoryStorage() {
 			return values.size;
 		},
 		key: (index) => [...values.keys()][index] ?? null,
-		getItem: (key) => values.get(String(key)) ?? null,
-		setItem: (key, value) => void values.set(String(key), String(value)),
-		removeItem: (key) => void values.delete(String(key)),
-		clear: () => values.clear()
+		// Like real storage, these turn whatever they are given into strings.
+		getItem: (/** @type {unknown} */ key) => values.get(String(key)) ?? null,
+		setItem: (/** @type {unknown} */ key, /** @type {unknown} */ value) => {
+			values.set(String(key), String(value));
+		},
+		removeItem: (/** @type {unknown} */ key) => {
+			values.delete(String(key));
+		},
+		clear: () => {
+			values.clear();
+		}
 	};
 }
 

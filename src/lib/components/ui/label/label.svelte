@@ -3,7 +3,7 @@
 	import { cn } from '#lib/utils.js';
 
 	/** @type {import('bits-ui').LabelRootProps} */
-	let { class: className = undefined, ref = $bindable(null), ...restProps } = $props();
+	let { class: className, ref = $bindable(null), ...restProps } = $props();
 </script>
 
 <LabelPrimitive.Root

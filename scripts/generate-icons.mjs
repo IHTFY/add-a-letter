@@ -1,4 +1,3 @@
-// @ts-nocheck -- existing strict-lint exception, tracked in #52
 // Regenerates the app icons in static/icons from one drawing: `node scripts/generate-icons.mjs`
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -14,13 +13,14 @@ const glyph = `<g stroke="#fff" stroke-linecap="round" stroke-linejoin="round" f
 
 /** @param {number} scale glyph size around the center @param {number} radius corner radius of the 512 canvas */
 const svg = (scale, radius = 0) =>
-	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${radius}" fill="${GREEN}"/><g transform="translate(256 256) scale(${scale}) translate(-262 -256)">${glyph}</g></svg>\n`;
+	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${String(radius)}" fill="${GREEN}"/><g transform="translate(256 256) scale(${String(scale)}) translate(-262 -256)">${glyph}</g></svg>\n`;
 
 const any = svg(1);
 // Maskable icons must keep their content inside the central 80% circle.
 const maskable = svg(0.8);
 const rounded = svg(1, 112);
 
+/** @type {[name: string, source: string, size: number][]} */
 const png = [
 	['icon-192.png', any, 192],
 	['icon-512.png', any, 512],
@@ -36,7 +36,7 @@ const page = await browser.newPage();
 for (const [name, source, size] of png) {
 	await page.setViewportSize({ width: size, height: size });
 	await page.setContent(
-		`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${source}`
+		`<style>html,body{margin:0;background:transparent}svg{display:block;width:${String(size)}px;height:${String(size)}px}</style>${source}`
 	);
 	await writeFile(new URL(name, out), await page.screenshot({ omitBackground: true }));
 }

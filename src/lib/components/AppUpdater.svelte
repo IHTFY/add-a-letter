@@ -72,9 +72,9 @@
 				applyUpdate();
 				checkForUpdate();
 			})
-			.catch((error) =>
-				console.error('Service worker not registered; offline play is off.', error)
-			);
+			.catch((/** @type {unknown} */ error) => {
+				console.error('Service worker not registered; offline play is off.', error);
+			});
 
 		document.addEventListener(
 			'visibilitychange',

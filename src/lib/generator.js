@@ -1,27 +1,28 @@
-// @ts-nocheck -- existing strict-lint exception, tracked in #52
 import { COMMON4, FREQ4_RANKS, SCRABBLE4, WORDLES } from '#lib/bigwords.js';
 import { fiveLetterWords, fourLetterWords } from '#lib/stores/gameStore.js';
 
 /**
  * Shuffle an array
- * @param {any[]} a The array to shuffle
- * @param {boolean} inplace If true, the array will be shuffled in place
- * @returns {any[]} The shuffled array
+ * @template T
+ * @param {T[]} a The array to shuffle
+ * @returns {T[]} A shuffled copy
  */
-const shuffle = (a, inplace = false) => {
-	let arr = inplace ? a : [...a];
+const shuffle = (a) => {
+	const arr = [...a];
 	for (let i = arr.length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1));
-		[arr[i], arr[j]] = [arr[j], arr[i]];
+		// Both indexes are inside the array.
+		[arr[i], arr[j]] = /** @type {[T, T]} */ ([arr[j], arr[i]]);
 	}
 	return arr;
 };
 
 /**
  * Cut array like a deck of cards
- * @param {any[]} a The array to cut
+ * @template T
+ * @param {T[]} a The array to cut
  * @param {number} n The index to cut at, defaults to a random index
- * @returns {any[]} The cut array
+ * @returns {T[]} The cut array
  */
 const cut = (a, n = Math.floor(Math.random() * a.length)) => [...a.slice(n), ...a.slice(0, n)];
 
@@ -32,14 +33,14 @@ const cut = (a, n = Math.floor(Math.random() * a.length)) => [...a.slice(n), ...
  * @returns {string[]} An array of all permutations
  */
 const permute = (str, n) => {
-	if (n === 1) return [...str];
+	if (n === 1) return str.split('');
+	/** @type {Set<string>} */
 	const perms = new Set();
 	for (let i = 0; i < str.length; i++) {
 		const rest = str.slice(0, i) + str.slice(i + 1);
 		const restPerms = permute(rest, n - 1);
 		for (const perm of restPerms) {
-			const newPerm = str[i] + perm;
-			perms.add(newPerm);
+			perms.add(str.charAt(i) + perm);
 		}
 	}
 	return [...perms];
@@ -95,54 +96,38 @@ const sortByFrequency = (words) => {
 };
 
 /**
+ * Pick a solution containing a letter, and a clue: its other four letters rearranged into a word.
+ * @param {string} letter The letter the clue leaves out
+ * @returns {[clue: string, solution: string] | undefined} Undefined when no Wordle word has the letter
+ */
+function pickClueAndSolution(letter) {
+	const solutions = WORDLES.filter((word) => word.includes(letter));
+	const dict = letter === 'q' ? SCRABBLE4 : COMMON4; // need more q words
+	for (;;) {
+		const solution = getWordWithLetter(letter, cut(solutions));
+		if (!solution) return undefined;
+
+		const otherLetters = solution.replace(letter, '');
+		const common = filterWords(permute(otherLetters, otherLetters.length), dict);
+		const clues = sortByFrequency(filterWords(common, SCRABBLE4)); // filter out non scrabble common words
+		// Prefer a high frequency permutation. A solution with none is passed over for another.
+		const clue = clues[Math.floor(clues.length * Math.random() ** 2)];
+		if (clue) return [clue, solution];
+	}
+}
+
+/**
  * Generate the 4-letter and 5-letter words for the game.
  */
 export function generateWords() {
-	let fourLetterList = [];
-	/**
-	 * @type {string[]}
-	 */
-	let fiveLetterList = [];
-
-	for (let i = 0; i < 26; i++) {
-		let letter = String.fromCharCode(97 + i); // 'a' to 'z'
-		/**
-		 * @type {string[]}
-		 */
-		let validPerms = [];
-		let word;
-
-		while (validPerms.length < 1) {
-			// Pick a Wordle word that includes this letter
-			word = getWordWithLetter(letter, cut(WORDLES.filter((x) => x.includes(letter))));
-			if (!word) break;
-
-			// Generate permutations for the other letters
-			let otherLetters = word.replace(letter, '');
-			let perms = permute(otherLetters, otherLetters.length);
-			validPerms = sortByFrequency(filterWords(perms, letter === 'q' ? SCRABBLE4 : COMMON4)); // need more q words
-			validPerms = filterWords(validPerms, SCRABBLE4); // filter out non scrabble common words
-		}
-
-		if (word) {
-			// 4-letter word: pick a high frequency permutation
-			let bestPermutation = validPerms.length
-				? validPerms[Math.floor(validPerms.length * Math.random() ** 2)]
-				: '';
-			fourLetterList.push(bestPermutation);
-
-			// 5-letter word: the original Wordle word
-			fiveLetterList.push(word);
-		}
-	}
-
-	// Shuffle the lists but keep them in sync
-	let zipped = fourLetterList.map((x, i) => [x, fiveLetterList[i]]);
-	shuffle(zipped, true);
-	fourLetterList = zipped.map((x) => x[0]);
-	fiveLetterList = zipped.map((x) => x[1]);
+	const pairs = shuffle(
+		'abcdefghijklmnopqrstuvwxyz'
+			.split('')
+			.map(pickClueAndSolution)
+			.filter((pair) => pair !== undefined)
+	);
 
 	// Update the persistent stores
-	fourLetterWords.set(fourLetterList);
-	fiveLetterWords.set(fiveLetterList);
+	fourLetterWords.set(pairs.map(([clue]) => clue));
+	fiveLetterWords.set(pairs.map(([, solution]) => solution));
 }

@@ -21,7 +21,9 @@ describe('saved game state', () => {
 		vi.stubGlobal('localStorage', { getItem: boom, setItem: boom });
 		const store = await loadStore();
 		expect(get(store.fourLetterWords)).toEqual([]);
-		expect(() => store.answers.set(['abc'])).not.toThrow();
+		expect(() => {
+			store.answers.set(['abc']);
+		}).not.toThrow();
 		expect(get(store.answers)).toEqual(['abc']);
 	});
 
@@ -95,8 +97,8 @@ describe('saved game state', () => {
 		const four = get(store.fourLetterWords);
 		const five = get(store.fiveLetterWords);
 		expect(five).toHaveLength(26);
-		four.forEach((/** @type {string} */ clue, /** @type {number} */ i) => {
-			const rest = [...five[i]];
+		four.forEach((clue, i) => {
+			const rest = (five[i] ?? '').split('');
 			for (const letter of clue) rest.splice(rest.indexOf(letter), 1);
 			expect(rest).toHaveLength(1);
 		});
@@ -117,7 +119,7 @@ describe('saved game state', () => {
 	it('starts a new puzzle when the clue list is complete but the solutions are too few', async () => {
 		const first = await loadStore();
 		first.startGame();
-		const five = JSON.parse(localStorage.getItem('fiveLetterWords') ?? '[]');
+		const five = get(first.fiveLetterWords);
 		localStorage.setItem('fiveLetterWords', JSON.stringify(five.slice(0, 5)));
 		const store = await loadStore();
 		store.startGame();
@@ -126,6 +128,7 @@ describe('saved game state', () => {
 	});
 
 	it('keeps the new puzzle on screen when the old save cannot be replaced', async () => {
+		/** @type {Map<string, string>} */
 		const data = new Map();
 		let full = false;
 		vi.stubGlobal('localStorage', {

@@ -27,21 +27,27 @@ function parseWords(text) {
 
 let loading = false;
 
+async function fetchWords() {
+	// A fetch can be retried after a failure; a failed `import()` stays failed in some browsers.
+	const response = await fetch(wordleallUrl);
+	if (!response.ok) throw new Error(`Dictionary request failed: ${String(response.status)}`);
+	return parseWords(await response.text());
+}
+
 /** Load the dictionary unless it is loaded or loading. A failed load can be tried again. */
-export async function loadDictionary() {
+export function loadDictionary() {
 	if (loading || get(dictionary).words) return;
 	loading = true;
-	try {
-		// A fetch can be retried after a failure; a failed `import()` stays failed in some browsers.
-		const response = await fetch(wordleallUrl);
-		if (!response.ok) throw new Error(`Dictionary request failed: ${response.status}`);
-		const words = parseWords(await response.text());
-		dictionary.set({ words, failed: false });
-	} catch {
-		dictionary.set({ words: undefined, failed: true });
-	} finally {
-		loading = false;
-	}
+	fetchWords()
+		.then((words) => {
+			dictionary.set({ words, failed: false });
+		})
+		.catch(() => {
+			dictionary.set({ words: undefined, failed: true });
+		})
+		.finally(() => {
+			loading = false;
+		});
 }
 
 if (typeof window !== 'undefined') {
