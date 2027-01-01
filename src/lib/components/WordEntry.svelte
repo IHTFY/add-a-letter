@@ -29,7 +29,7 @@
 
 		// Assign only on a real change: `userInput` is bound to the saved answers, and every
 		// assignment writes them back, which would rerun this block forever.
-		const cleaned = (userInput ?? '').replace(/[^a-zA-Z]/g, '').toLocaleLowerCase();
+		const cleaned = (userInput ?? '').replace(/[^a-zA-Z]/g, '').toLowerCase();
 		if (cleaned !== userInput) userInput = cleaned;
 		for (const char of cleaned) {
 			const idx = available.indexOf(char);
@@ -115,6 +115,7 @@
 			class="h-9 w-full scroll-mt-[calc(var(--board-height,0px)+0.5rem)] rounded-none border-0 border-b-2 border-foreground/70 bg-transparent text-center text-transparent uppercase caret-foreground 2xl:h-11 two-pane:scroll-mt-2 short:h-8"
 			placeholder=""
 			autocomplete="off"
+			autocapitalize="off"
 		/>
 
 		<!-- Below the input, inside the row gap, so messages don't shift the grid -->
