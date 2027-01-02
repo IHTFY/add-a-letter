@@ -39,4 +39,19 @@ describe('WordEntry', () => {
 		const input = /** @type {HTMLInputElement} */ (document.querySelector('input'));
 		expect(input.value).toBe('image');
 	});
+
+	it('renders a 5-letter regex pattern so valid answers pass constraint validation', () => {
+		component = mount(WordEntry, {
+			target: document.body,
+			props: { word: 'mage', index: 0, value: 'image' }
+		});
+		flushSync();
+
+		const input = /** @type {HTMLInputElement} */ (document.querySelector('input'));
+		expect(input.getAttribute('pattern')).toBe('[a-zA-Z]{5}');
+		expect(input.validity.patternMismatch).toBe(false);
+
+		input.value = 'imag';
+		expect(input.validity.patternMismatch).toBe(true);
+	});
 });

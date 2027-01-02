@@ -106,7 +106,7 @@
 		<input
 			type="text"
 			id={`word-${String(index)}`}
-			pattern="[a-zA-Z]{5}"
+			pattern={'[a-zA-Z]{5}'}
 			bind:value={userInput}
 			on:input={() => {
 				if ($dictionary.failed) loadDictionary();
